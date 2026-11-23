@@ -1,23 +1,21 @@
-## Unreleased
+## 0.4.11
 
-- Add optional occupied-seat check and lock markers without changing lifecycle, fill or selection.
-
-## 0.4.8
+- Correct the published release notes and restore the 0.4.8 entries.
 
 ## 0.4.10
 
+- Add optional check and lock markers for occupied seats. Seat lifecycle, fill and selection behavior are unchanged.
 - Keep incremental scene geometry while native draft labels await canonical text preparation, fixing slow dragging of newly numbered tables.
 - Preserve unchanged scene-item identity through native text rendering so painted paths remain cached.
-
-## 0.4.9
-
+- Keep vector labels visible while native fonts load.
 - Keep numeric sliders live inside cached inspector panels and coalesce pointer samples per frame.
-- Preserve release/cancel/undo semantics and hide floating-point display noise.
+- Preserve release, cancel and undo behavior and hide floating-point display noise.
 - Avoid repeated overflow work for unchanged objects during geometry previews.
+
+## 0.4.8
 
 - Reduce table and bar drag-preview cost by using a physical placement index, also shared by chair reflow and automatic seat fitting.
 - Require core 0.2.7; preserve collision rejection and gesture undo.
-
 - Correct the central-stage arena template so all 96 chairs face the stage.
 
 ## 0.4.7
