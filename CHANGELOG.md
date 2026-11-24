@@ -1,3 +1,7 @@
+## 0.4.12
+
+- Update the README installation command to resolve a compatible package version.
+
 ## 0.4.11
 
 - Correct the published release notes and restore the 0.4.8 entries.

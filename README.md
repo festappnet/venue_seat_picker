@@ -98,14 +98,13 @@ count and price, then review the selected places in one clean summary.
 
 ## Start building
 
-Add the package to your Flutter application's `pubspec.yaml`:
+From your Flutter application's directory, add the package:
 
-```yaml
-dependencies:
-  venue_seat_picker: ^0.4.7
+```sh
+flutter pub add venue_seat_picker
 ```
 
-Version 0.4.4 supports Dart 3.12+ and Flutter 3.44+. See [SDK and dependency compatibility](doc/compatibility.md) for the source compatibility contract, host theming and localization.
+The package supports Dart 3.12+ and Flutter 3.44+. See [SDK and dependency compatibility](doc/compatibility.md) for the source compatibility contract, host theming and localization.
 
 The object API uses `VenueLayoutController`, `VenueLayoutEditor`,
 `VenueLayoutViewer` and `VenueLayoutPicker`. Flutter and the JavaScript SVG
