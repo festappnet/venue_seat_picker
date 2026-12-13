@@ -29,8 +29,9 @@ class LayoutCapacityOverlay {
       _titles.clear();
       for (final item in scene['items'] as List) {
         final node = item['nodeId'];
-        if (!occupancy.containsKey(node) || item['id'] != '$node:text')
+        if (!occupancy.containsKey(node) || item['id'] != '$node:text') {
           continue;
+        }
         final bounds = (item['nativeInkBounds'] ?? item['bounds']) as Map;
         _titles[node as String] = Rect.fromLTWH(
           (bounds['x'] as num).toDouble(),
