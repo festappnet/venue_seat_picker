@@ -136,6 +136,17 @@ class LayoutNativeTextCache {
         'matrix': matrix,
         'paintOrder': [rank, 100000],
         'nativeParagraph': paragraph,
+        // Culling uses the full clip below. Decorations need the actual title.
+        if (node.kind == 'capacityArea')
+          'nativeInkBounds': boundsOfPoints([
+            for (final point in [
+              ink.topLeft,
+              ink.topRight,
+              ink.bottomLeft,
+              ink.bottomRight,
+            ])
+              transformPoint(matrix, point.dx, point.dy),
+          ]),
         'nativeOffset': Offset(
           -width / 2,
           node.kind == 'text' ? -height / 2 : -entry.painter.height / 2,

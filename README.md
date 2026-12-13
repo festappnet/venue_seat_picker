@@ -26,6 +26,13 @@ Flutter package: `venue_seat_picker` · JavaScript package: [`@festapp/venue-lay
 - **Make it yours:** light/dark themes, English/Czech localization, host-supplied
   availability and prices, and portable JSON with local font/image resources.
 
+## Standing-area occupancy
+
+Pass a `capacityOccupancy` record with integer `occupied` and `capacity`
+fields in the area's `VenueLayoutEditor.capacityPresentation` entry. The
+editor displays the count and progress beneath the area label when they fit
+at the current zoom. The host supplies the inventory counts.
+
 ## What this repository provides
 
 - **Flutter editor and picker:** `venue_seat_picker`, including the template

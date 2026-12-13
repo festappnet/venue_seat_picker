@@ -7,8 +7,10 @@ import 'layout_context_menu_stub.dart'
     if (dart.library.js_interop) 'layout_context_menu_web.dart'
     as context_menu;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import '../layout_capacity_overlay.dart';
 import '../layout_scene_cache.dart';
 import '../layout_path.dart';
 import '../layout_native_text.dart';
@@ -505,6 +507,7 @@ class _LayoutSceneSurfaceState extends State<LayoutSceneSurface>
   Size? _size;
   final _sceneCache = LayoutSceneCache();
   final _nativeText = LayoutNativeTextCache();
+  LayoutCapacityOverlay? _capacityOverlay;
   final _nativeFonts = <String, TextStyle>{};
   final _nativeFontLoads = <String>{};
   final _nativeFontErrors = <String>{};
@@ -577,6 +580,7 @@ class _LayoutSceneSurfaceState extends State<LayoutSceneSurface>
   @override
   void dispose() {
     _nativeText.dispose();
+    _capacityOverlay?.dispose();
     _stopAutopan();
     _stopContextMenu();
     _motion.dispose();
@@ -778,6 +782,23 @@ class _LayoutSceneSurfaceState extends State<LayoutSceneSurface>
         };
       }
       final scene = _scene!;
+      final occupancy = <String, CapacityOccupancy>{
+        for (final entry in presentation.entries)
+          if (entry.value case {
+            'capacityOccupancy': final CapacityOccupancy value,
+          })
+            if (value.capacity > 0) entry.key: value,
+      };
+      final capacityFontFamily = occupancy.isEmpty
+          ? null
+          : Theme.of(context).textTheme.labelMedium?.fontFamily;
+      if (!mapEquals(_capacityOverlay?.occupancy ?? const {}, occupancy) ||
+          _capacityOverlay?.fontFamily != capacityFontFamily) {
+        _capacityOverlay?.dispose();
+        _capacityOverlay = occupancy.isEmpty
+            ? null
+            : LayoutCapacityOverlay(occupancy, fontFamily: capacityFontFamily);
+      }
       final issues = scene['issues'] as List? ?? const [];
       final textWaiting =
           widget.retainPendingTextPreview &&
@@ -1401,6 +1422,7 @@ class _LayoutSceneSurfaceState extends State<LayoutSceneSurface>
                               motion: _motion,
                               fromScene: _motionFrom,
                               resources: widget.resources,
+                              capacityOverlay: _capacityOverlay,
                               selected: widget.selected,
                               seatLinks: seatLinks,
                               snapGuides: widget.snapGuides,
@@ -1870,8 +1892,12 @@ class LayoutScenePainter extends CustomPainter {
     this.blockedPlacementHulls = const [],
     this.snapGuides = const [],
     this.transientForegroundIds = const {},
+    this.capacityOverlay,
   }) : super(repaint: Listenable.merge([camera, motion, highlightPulse]));
   final Map<String, dynamic> scene, resources;
+  final LayoutCapacityOverlay? capacityOverlay;
+  Map<String, CapacityOccupancy> get capacityOccupancy =>
+      capacityOverlay?.occupancy ?? const {};
   final Set<String> selected;
   final List<TableSeatLink> seatLinks;
   final List<List<List<double>>> selectionHulls,
@@ -1914,6 +1940,7 @@ class LayoutScenePainter extends CustomPainter {
     final c = display['canvas'] as Map? ?? const {};
     double cv(String k, double fallback) =>
         (c[k] as num? ?? fallback).toDouble();
+    final floorColor = color(c['fill'] ?? c['color'], canvasColor);
     canvas.drawRect(
       Rect.fromLTWH(
         cv('x', 0),
@@ -1921,7 +1948,7 @@ class LayoutScenePainter extends CustomPainter {
         cv('width', 2400),
         cv('height', 1600),
       ),
-      Paint()..color = color(c['fill'] ?? c['color'], canvasColor),
+      Paint()..color = floorColor,
     );
     final topLeft =
         ((camera?.toScene(Offset.zero) ?? Offset.zero) - offset) / scale;
@@ -2065,26 +2092,25 @@ class LayoutScenePainter extends CustomPainter {
       }
 
       final m = item['matrix'] as List? ?? [1, 0, 0, 1, 0, 0];
-      canvas.transform(
-        Matrix4(
-          (m[0] as num).toDouble(),
-          (m[1] as num).toDouble(),
-          0,
-          0,
-          (m[2] as num).toDouble(),
-          (m[3] as num).toDouble(),
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-          (m[4] as num).toDouble(),
-          (m[5] as num).toDouble(),
-          0,
-          1,
-        ).storage,
+      final itemTransform = Matrix4(
+        (m[0] as num).toDouble(),
+        (m[1] as num).toDouble(),
+        0,
+        0,
+        (m[2] as num).toDouble(),
+        (m[3] as num).toDouble(),
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        (m[4] as num).toDouble(),
+        (m[5] as num).toDouble(),
+        0,
+        1,
       );
+      canvas.transform(itemTransform.storage);
       final localClip = item['localClip'] as Map?;
       if (localClip != null) {
         canvas.clipRect(
@@ -2228,6 +2254,19 @@ class LayoutScenePainter extends CustomPainter {
         );
       }
       canvas.restore();
+      if (capacityOverlay != null &&
+          item['kind'] == 'capacityArea' &&
+          commands != null) {
+        capacityOverlay!.paint(
+          canvas,
+          display,
+          item,
+          _paths[item]!,
+          itemTransform,
+          zoom,
+          Color.alphaBlend(itemColor(item['fill']), floorColor),
+        );
+      }
     }
     final connectionPaint = Paint()
       ..color = Color.lerp(selectionColor, const Color(0xff16354d), .25)!
@@ -2366,6 +2405,7 @@ class LayoutScenePainter extends CustomPainter {
   bool shouldRepaint(covariant LayoutScenePainter oldDelegate) =>
       emphasizeSelection != oldDelegate.emphasizeSelection ||
       !identical(scene, oldDelegate.scene) ||
+      capacityOverlay != oldDelegate.capacityOverlay ||
       !identical(resources, oldDelegate.resources) ||
       camera != oldDelegate.camera ||
       motion != oldDelegate.motion ||

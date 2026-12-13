@@ -1,3 +1,7 @@
+## 0.4.13
+
+- Show optional standing-area occupancy beneath the area label, with a larger count and progress bar that adapt to zoom.
+
 ## 0.4.12
 
 - Update the README installation command to resolve a compatible package version.
