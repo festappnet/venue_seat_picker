@@ -1,3 +1,7 @@
+## 0.4.15
+
+- Publish the standing-area display update with only the intended package files.
+
 ## 0.4.14
 
 - Keep the standing-area occupancy count and progress bar at compact, fixed screen sizes across zoom levels.
