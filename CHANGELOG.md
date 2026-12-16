@@ -1,3 +1,7 @@
+## 0.4.14
+
+- Keep the standing-area occupancy count and progress bar at compact, fixed screen sizes across zoom levels.
+
 ## 0.4.13
 
 - Show optional standing-area occupancy beneath the area label, with a larger count and progress bar that adapt to zoom.
