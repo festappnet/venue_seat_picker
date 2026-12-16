@@ -43,7 +43,15 @@ void main() {
     expect(full.count.top, title.bottom + 8);
     expect(full.count.center.dx, title.center.dx);
     expect(full.track!.top, full.count.bottom + 5);
-    expect(full.track!.height, 6);
+    expect(full.track!.size, const Size(104, 5));
+    const zoom = 2.0;
+    final zoomed = LayoutCapacityOverlay.placement(area, title, size, zoom)!;
+    expect(zoomed.count.size * zoom, full.count.size);
+    expect(zoomed.track!.size * zoom, full.track!.size);
+
+    const widerCount = Size(120, 18);
+    final updated = LayoutCapacityOverlay.placement(area, title, widerCount, 1)!;
+    expect(updated.track, full.track);
     final compact = LayoutCapacityOverlay.placement(area, title, size, .65)!;
     expect(compact.track, isNull);
     expect(LayoutCapacityOverlay.placement(area, title, size, .5), isNull);

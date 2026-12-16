@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 typedef CapacityOccupancy = ({int occupied, int capacity});
@@ -72,15 +71,12 @@ class LayoutCapacityOverlay {
       text.height / zoom,
     );
     if (!fits(count)) return null;
-    final width = math.max(
-      count.width,
-      (bounds.width * .46).clamp(112 / zoom, 168 / zoom),
-    );
+    final width = 104 / zoom;
     final track = Rect.fromLTWH(
       center - width / 2,
       count.bottom + 5 / zoom,
       width,
-      6 / zoom,
+      5 / zoom,
     );
     return (count: count, track: fits(track) ? track : null);
   }
@@ -106,7 +102,7 @@ class LayoutCapacityOverlay {
         style: TextStyle(
           color: ink,
           fontFamily: fontFamily,
-          fontSize: 16,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
       ),
