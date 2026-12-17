@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:venue_layout_core/venue_layout_core.dart' show compileScene;
 import 'package:venue_seat_picker/src/layout_editor/layout_capacity_overlay.dart';
 import 'package:venue_seat_picker/src/layout_editor/layout_native_text.dart';
 import 'package:venue_seat_picker/src/layout_editor/widgets/layout_scene_surface.dart';
