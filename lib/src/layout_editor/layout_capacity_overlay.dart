@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 typedef CapacityOccupancy = ({int occupied, int capacity});
 
 /// Transient inventory annotations. All geometry is in scene coordinates so
-/// the count stays upright even for a rotated area.
+/// the count stays upright even for a rotated area. The overview fixes the
+/// proportions of the indicator, and the camera zooms it with the plan.
 class LayoutCapacityOverlay {
   LayoutCapacityOverlay(this.occupancy, {this.fontFamily});
 
@@ -47,9 +48,9 @@ class LayoutCapacityOverlay {
     Path area,
     Rect? label,
     Size text,
-    double zoom,
+    double overviewScale,
   ) {
-    final bounds = area.getBounds().deflate(12 / zoom);
+    final bounds = area.getBounds().deflate(12 / overviewScale);
     if (bounds.isEmpty) return null;
     bool fits(Rect rect) =>
         rect.left >= bounds.left &&
@@ -63,20 +64,20 @@ class LayoutCapacityOverlay {
 
     final center = label?.center.dx ?? bounds.center.dx;
     final count = Rect.fromLTWH(
-      center - text.width / (2 * zoom),
+      center - text.width / (2 * overviewScale),
       label == null
-          ? bounds.center.dy - text.height / (2 * zoom)
-          : label.bottom + 8 / zoom,
-      text.width / zoom,
-      text.height / zoom,
+          ? bounds.center.dy - text.height / (2 * overviewScale)
+          : label.bottom + 8 / overviewScale,
+      text.width / overviewScale,
+      text.height / overviewScale,
     );
     if (!fits(count)) return null;
-    final width = 104 / zoom;
+    final width = 104 / overviewScale;
     final track = Rect.fromLTWH(
       center - width / 2,
-      count.bottom + 5 / zoom,
+      count.bottom + 5 / overviewScale,
       width,
-      5 / zoom,
+      5 / overviewScale,
     );
     return (count: count, track: fits(track) ? track : null);
   }
@@ -87,7 +88,7 @@ class LayoutCapacityOverlay {
     Map item,
     Path path,
     Matrix4 transform,
-    double zoom,
+    double overviewScale,
     Color background,
   ) {
     final id = item['id'] as String;
@@ -108,18 +109,26 @@ class LayoutCapacityOverlay {
       ),
       textDirection: TextDirection.ltr,
     )..layout());
-    final layout = placement(area, titleBounds(scene, id), text.size, zoom);
+    final layout = placement(
+      area,
+      titleBounds(scene, id),
+      text.size,
+      overviewScale,
+    );
     if (layout == null) return;
     canvas.save();
     canvas.clipPath(area);
     canvas.save();
     canvas.translate(layout.count.left, layout.count.top);
-    canvas.scale(1 / zoom);
+    canvas.scale(1 / overviewScale);
     text.paint(canvas, Offset.zero);
     canvas.restore();
     final track = layout.track;
     if (track != null) {
-      final rounded = RRect.fromRectAndRadius(track, Radius.circular(track.height / 2));
+      final rounded = RRect.fromRectAndRadius(
+        track,
+        Radius.circular(track.height / 2),
+      );
       canvas.drawRRect(rounded, Paint()..color = ink.withValues(alpha: .18));
       final ratio = (value.occupied / value.capacity).clamp(0.0, 1.0);
       canvas.clipRRect(rounded);

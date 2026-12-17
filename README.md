@@ -30,8 +30,9 @@ Flutter package: `venue_seat_picker` · JavaScript package: [`@festapp/venue-lay
 
 Pass a `capacityOccupancy` record with integer `occupied` and `capacity`
 fields in the area's `VenueLayoutEditor.capacityPresentation` entry. The
-editor displays the count and progress beneath the area label when they fit
-at the current zoom. The host supplies the inventory counts.
+editor places the count and progress bar beneath the area label when they fit
+in the overview. Both scale with the area label as you zoom the plan. The
+host supplies the inventory counts.
 
 ## What this repository provides
 

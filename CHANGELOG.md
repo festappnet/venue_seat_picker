@@ -1,3 +1,7 @@
+## 0.4.16
+
+- Scale the standing-area occupancy count and progress bar with the area label, preserving their proportions from the overview.
+
 ## 0.4.15
 
 - Publish the standing-area display update with only the intended package files.

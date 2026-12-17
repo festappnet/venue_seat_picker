@@ -2263,7 +2263,7 @@ class LayoutScenePainter extends CustomPainter {
           item,
           _paths[item]!,
           itemTransform,
-          zoom,
+          scale,
           Color.alphaBlend(itemColor(item['fill']), floorColor),
         );
       }
